@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药物基因组学：精准用药教学演示</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f1c40f;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 布局容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; }
+        p.subtitle { font-size: 1.2rem; opacity: 0.9; }
+
+        /* 知识卡片区域 */
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .card:hover { transform: translateY(-5px); }
+        .card h2 { color: var(--primary-color); margin-top: 0; }
+        
+        .concept-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* 模拟器区域 */
+        .simulator-section {
+            background: var(--card-bg);
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .sim-grid { grid-template-columns: 1fr; }
+        }
+
+        .controls label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .controls select, .controls input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* 结果展示可视化 */
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .bar-container {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%; /* JS控制 */
+            background: var(--accent-color);
+            transition: width 0.5s ease, background-color 0.5s ease;
+            border-radius: 15px;
+        }
+
+        .marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #000;
+            left: 50%;
+            z-index: 2;
+        }
+        
+        .marker-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        /* 代码块风格 */
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #d35400;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>💊 药物基因组学互动教学台</h1>
+        <p class="subtitle">探索 基因型 + 药代动力学 + 临床指标 如何决定精准用药</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="grid-section">
+        <div class="card">
+            <span class="concept-icon">🧬</span>
+            <h2>1. 基因型 (Genotype)</h2>
+            <p>基因决定了药物代谢酶（如 <code>CYP2D6</code>）的活性。这些变异决定了你是：</p>
+            <ul>
+                <li><strong>PM (慢代谢):</strong> 酶活性低，药物易蓄积。</li>
+                <li><strong>EM (正常代谢):</strong> 酶活性正常，标准剂量。</li>
+                <li><strong>UM (超快代谢):</strong> 酶活性过高，药物失效快。</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <span class="concept-icon">📈</span>
+            <h2>2. 药代动力学 (PK)</h2>
+            <p>基因型直接影响 PK 参数。我们需要关注：</p>
+            <ul>
+                <li><strong>AUC (曲线下面积):</strong> 药物在体内的总暴露量。</li>
+                <li><strong>Cl (清除率):</strong> 机体清除药物的速度。</li>
+                <li><strong>Css (稳态浓度):</strong> 长期给药后的平衡浓度。</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <span class="concept-icon">🏥</span>
+            <h2>3. 临床指标 (Clinical)</h2>
+            <p>除了基因，患者的生理状态也至关重要：</p>
+            <ul>
+                <li><strong>肾功能 (eGFR):</strong> 影响药物排泄。</li>
+                <li><strong>年龄:</strong> 老年人代谢通常减慢。</li>
+                <li><strong>药物相互作用:</strong> 抑制剂或诱导剂的影响。</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="simulator-section">
+        <h2 style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">
+            🧪 精准用药模拟器 (Demo: 假设药物X)
+        </h2>
+        <p>假设药物X是一个经 <code>CYP2D6</code> 代谢且经肾脏排泄的窄治疗窗药物。标准剂量为 <strong>100mg</strong>。</p>
+        
+        <div class="sim-grid">
+            <div class="controls">
+                <h3>设置患者参数</h3>
+                
+                <label for="genotype">CYP2D6 基因型状态</label>
+                <select id="genotype" onchange="calculate()">
+                    <option value="1.0">EM - 正常代谢者 (标准)</option>
+                    <option value="0.4">PM - 慢代谢者 (酶活性低)</option>
+                    <option value="0.7">IM - 中间代谢者 (酶活性稍低)</option>
+                    <option value="2.5">UM - 超快代谢者 (酶活性极高)</option>
+                </select>
+
+                <label for="renal">肾功能 (eGFR)</label>
+                <select id="renal" onchange="calculate()">
+                    <option value="1.0">正常 (>90 ml/min)</option>
+                    <option value="0.8">轻度受损 (60-89 ml/min)</option>
+                    <option value="0.5">中度受损 (30-59 ml/min)</option>
+                    <option value="0.2">重度受损 (<30 ml/min)</option>
+                </select>
+
+                <label for="age">年龄因素</label>
+                <select id="age" onchange="calculate()">
+                    <option value="1.0">成年 (18-65岁)</option>
+                    <option value="0.8">老年 (>65岁 - 代谢减慢)</option>
+                </select>
+            </div>
+
+            <div class="result-box">
+                <h3>预测结果</h3>
+                
+                <p>如果给予标准剂量 (100mg)，预测体内药物暴露水平：</p>
+                <div class="bar-container">
+                    <div class="marker" title="治疗窗口中心"></div>
+                    <div class="marker-label">治疗窗</div>
+                    <div id="exposure-bar" class="bar-fill"></div>
+                </div>
+                <p id="exposure-text" style="font-weight: bold;"></p>
+
+                <hr>
+
+                <h4>🤖 AI 建议方案：</h4>
+                <div id="recommendation">
+                    </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Designed by Gemini (Pharmacogenomics Instructor & Dev) | © 2023 Education Demo</p>
+</footer>
+
+<script>
+    /**
+     * 模拟计算逻辑
+     * 这是一个简化的数学模型，用于教学演示
+     * 公式逻辑：清除率(Cl) = 基础清除率 * 基因因子 * 肾功能因子 * 年龄因子
+     * 暴露量(Exposure) ∝ 剂量 / 清除率
+     */
+    function calculate() {
+        // 1. 获取输入值
+        const genotypeFactor = parseFloat(document.getElementById('genotype').value);
+        const renalFactor = parseFloat(document.getElementById('renal').value);
+        const ageFactor = parseFloat(document.getElementById('age').value);
+
+        // 2. 定义标准参数
+        const standardDose = 100;
+        const targetExposure = 100; // 假设标准暴露量为100单位
+        
+        // 3. 计算综合清除系数 (Clearance Coefficient)
+        // 假设该药物 70% 经肝脏(CYP2D6)代谢，30% 经肾脏排泄
+        const hepaticClearance = 0.7 * genotypeFactor;
+        const renalClearance = 0.3 * renalFactor;
+        
+        // 总清除能力 (受年龄整体影响)
+        const totalClearance = (hepaticClearance + renalClearance) * ageFactor;
+
+        // 4. 计算如果在标准剂量下的暴露水平
+        // 暴露量与清除率成反比
+        let currentExposure = standardDose / totalClearance;
+        
+        // 归一化用于UI展示 (100是标准)
+        // 限制最大显示宽度以免溢出
+        let displayWidth = currentExposure; 
+        
+        // 5. 更新UI
+        const bar = document.getElementById('exposure-bar');
+        const exposureText = document.getElementById('exposure-text');
+        const recDiv = document.getElementById('recommendation');
+
+        // 设置进度条颜色和长度
+        let color = "#27ae60"; // Green
+        let status = "治疗范围内";
+        
+        if (currentExposure > 150) {
+            color = "#e74c3c"; // Red
+            status = "⚠️ 毒性风险 (浓度过高)";
+        } else if (currentExposure < 60) {
+            color = "#f1c40f"; // Yellow
+            status = "⚠️ 疗效不足 (浓度过低)";
+        }
+
+        // 限制UI上的最大宽度为100%
+        let uiWidth = Math.min(displayWidth, 100) + "%";
+        // 稍微做个特殊的视觉处理，如果数值极大，虽然宽度满了，但颜色报警
+        if (displayWidth > 200) uiWidth = "100%";
+
+        bar.style.width = (displayWidth / 2) + "%"; // 缩放一下以便在中间显示标准
+        bar.style.backgroundColor = color;
+        
+        exposureText.innerHTML = `当前暴露指数: ${Math.round(currentExposure)}% <span class="status-badge" style="background:${color}">${status}</span>`;
+
+        // 6. 生成精准用药建议
+        // 目标是让 currentExposure 回归到 100
+        // NewDose / TotalClearance = 100 -> NewDose = 100 * TotalClearance
+        let recommendedDose = 100 * totalClearance;
+        
+        // 圆整剂量
+        recommendedDose = Math.round(recommendedDose / 5) * 5; 
+
+        let reason = [];
+        if(genotypeFactor < 1) reason.push("基因代谢慢");
+        if(genotypeFactor > 1) reason.push("基因代谢快");
+        if(renalFactor < 1) reason.push("肾功能不全");
+        if(ageFactor < 1) reason.push("高龄");
+
+        let reasonText = reason.length > 0 ? `基于患者的 <strong>${reason.join(" + ")}</strong> 因素。` : "患者各项指标正常。";
+
+        recDiv.innerHTML = `
+            <p>${reasonText}</p>
+            <p style="font-size: 1.2rem;">建议调整剂量为： <strong style="color:${varColor(recommendedDose)}">${recommendedDose} mg</strong> <span style="font-size:0.8rem; color:#666">(标准剂量: 100mg)</span></p>
+        `;
+    }
+
+    function varColor(dose) {
+        if(dose === 100) return "#27ae60";
+        return "#d35400";
+    }
+
+    // 初始化运行一次
+    window.onload = calculate;
+
+</script>
+
+</body>
+</html>
